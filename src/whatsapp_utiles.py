@@ -16,8 +16,10 @@ def calcula_rango_fechas(mensajes: list[Mensaje])-> tuple[date, date] | None:
     Devuelve:
     tuple[date, date] | None: Tupla con la fecha del primer y último mensaje, o None si la lista está vacía.
     """
-    # TODO: Ejercicio 1
-    pass
+    if mensajes == []:
+        return None
+    return (mensajes[0].fecha, mensajes[-1].fecha)
+            
 
 def filtra_mensajes_por_fechas(mensajes: list[Mensaje], fecha_inicio: date|None=None, fecha_fin: date|None=None) -> list[Mensaje]:
     """
@@ -32,8 +34,13 @@ def filtra_mensajes_por_fechas(mensajes: list[Mensaje], fecha_inicio: date|None=
     Devuelve:
     list[Mensaje]: Lista de mensajes filtrados.
     """
-    # TODO: Ejercicio 2
-    pass
+    res = []
+    for m in mensajes:
+        if fecha_inicio == None or m.fecha >= fecha_inicio :
+            if fecha_fin == None or  m.fecha <= fecha_fin:
+                res.append(m)
+    return res
+
 
 def cuenta_mensajes_por_usuario(mensajes: list[Mensaje]) -> dict[str, int]:
     """
@@ -45,8 +52,11 @@ def cuenta_mensajes_por_usuario(mensajes: list[Mensaje]) -> dict[str, int]:
     Devuelve:
     dict[str, int]: Diccionario con el conteo de mensajes por usuario.
     """
-    # TODO: Ejercicio 3.1
-    pass
+    
+    res = []
+    for m in mensajes:
+        res.append(m.usuario)
+    return Counter(res)
 
 def cuenta_mensajes_por_hora(mensajes: list[Mensaje]) -> dict[int, int]:
     """
@@ -58,8 +68,11 @@ def cuenta_mensajes_por_hora(mensajes: list[Mensaje]) -> dict[int, int]:
     Devuelve:
     dict[int, int]: Diccionario con el conteo de mensajes por hora.
     """    
-    # TODO: Ejercicio 3.2
-    pass
+    res = []
+    for m in mensajes:
+        res.append(m.hora.hour)
+    return Counter(res)
+
     
 def cuenta_mensajes_por_dia_semana(mensajes: list[Mensaje]) -> dict[str, int]:
     """
@@ -72,8 +85,11 @@ def cuenta_mensajes_por_dia_semana(mensajes: list[Mensaje]) -> dict[str, int]:
     Devuelve:
     dict[str, int]: Diccionario con el conteo de mensajes por día de la semana.
     """
-    # TODO: Ejercicio 3.3
-    pass
+    res = []
+    for m in mensajes:
+        res.append(DIAS_SEMANA[m.fecha.weekday()])
+    return Counter(res)
+    
 
 def calcula_longitud_media_por_usuario(mensajes: list[Mensaje]) -> dict[str, float]:
     """
@@ -85,8 +101,17 @@ def calcula_longitud_media_por_usuario(mensajes: list[Mensaje]) -> dict[str, flo
     Devuelve:
     dict[str, float]: Diccionario con la longitud media de los mensajes por usuario.
     """
-    # TODO: Ejercicio 4
-    pass
+    longitudes = defaultdict(list)
+    
+    for m in mensajes:
+        longitudes[m.usuario].append(len(m.texto))
+
+    res = {}
+    for usuario in longitudes:
+        suma = sum(longitudes[usuario])
+        media = suma / len(longitudes[usuario])
+        res[usuario] = media
+    return res
 
 def detecta_dia_mas_activo(mensajes: list[Mensaje]) -> tuple[date, int]|None:
     """Devuelve una tupla (fecha, numero_mensajes) del día con más actividad.
@@ -97,8 +122,15 @@ def detecta_dia_mas_activo(mensajes: list[Mensaje]) -> tuple[date, int]|None:
     Devuelve:
     tuple[date, int]|None: Tupla con la fecha y el número de mensajes, o None si no hay mensajes.
     """
-    # TODO: Ejercicio 5
-    pass
+    res = []
+    if mensajes == []:
+        return None
+    
+    for m in mensajes:
+        res.append(m.fecha)
+    contador = Counter(res)
+    fecha, numero = contador.most_common(1)[0]
+    return (fecha, numero)
 
 def analiza_palabras_caracteristicas(mensajes: list[Mensaje], usuario: str, n: int = 100) -> list[tuple[str, int]]:
     """
@@ -114,5 +146,15 @@ def analiza_palabras_caracteristicas(mensajes: list[Mensaje], usuario: str, n: i
     Devuelve:
     list[tuple[str, int]]: Lista de n tuplas (palabra, recuento) ordenadas por recuento descendente.
     """
-    # TODO: Ejercicio 6
-    pass
+    contador = Counter()
+
+    for m in mensajes:
+        palabras = m.texto.lower().split()
+        palabras = [p for p in palabras if p.isalpha()]
+
+        if m.usuario == usuario:
+            contador.update(palabras)
+        else:
+            contador.subtract(palabras)
+
+    return contador.most_common(n)
